@@ -38,33 +38,34 @@ Games.register({
 
       let prompt = '';
       let ans = 0;
-      let suffix = '₪';
+      const suffix = '₪';
 
       if (lvl === 0) {
         const cases = [
-          { f:, he: 'סוללה ב-50% היא בדיוק איזה שבר?', en: 'A 50% battery is exactly which fraction?' },
-          { f:, he: '25% מתוך 100 זה איזה שבר?', en: '25% out of 100 is which fraction?' },
-          { f:, he: '75% מתוך 100 זה איזה שבר?', en: '75% out of 100 is which fraction?' },
-          { f:, he: '10% מתוך 100 זה איזה שבר?', en: '10% out of 100 is which fraction?' },
-          { f:, he: '20% מתוך 100 זה איזה שבר?', en: '20% out of 100 is which fraction?' }
+          { n: 1, d: 2, he: 'סוללה ב-50% היא בדיוק איזה שבר?', en: 'A 50% battery is exactly which fraction?' },
+          { n: 1, d: 4, he: '25% מתוך 100 זה איזה שבר?', en: '25% out of 100 is which fraction?' },
+          { n: 3, d: 4, he: '75% מתוך 100 זה איזה שבר?', en: '75% out of 100 is which fraction?' },
+          { n: 1, d: 10, he: '10% מתוך 100 זה איזה שבר?', en: '10% out of 100 is which fraction?' },
+          { n: 1, d: 5, he: '20% מתוך 100 זה איזה שבר?', en: '20% out of 100 is which fraction?' }
         ];
         const q = cases[round % cases.length];
         api.hint(I18N.lang === 'he'
           ? 'אחוז (%) פירושו "מתוך 100". חשוב איזה חלק מתוך 100 זה!'
           : 'Percent (%) means "out of 100". Think what part of 100 that is!');
 
-        const opts = U.shuffle([
-          q.f,
-,
- ,
-          [3, 10]
-        ].filter((v, idx, arr) => arr.findIndex((x) => x[0] === v[0] && x[1] === v[1]) === idx));
+        const raw = [
+          { n: q.n, d: q.d },
+          { n: 1, d: 3 },
+          { n: 2, d: 5 },
+          { n: 3, d: 10 }
+        ];
+        const opts = U.shuffle(raw.filter((v, idx, arr) => arr.findIndex((x) => x.n === v.n && x.d === v.d) === idx));
 
         stage.innerHTML = `
           <div class="q-prompt">🔋 ${I18N.lang === 'he' ? q.he : q.en}</div>
           <div class="choices">
-            ${opts.map(([a, b]) =>
-              `<button class="choice-btn" data-ok="${a === q.f[0] && b === q.f[1] ? 1 : 0}">${U.fracHtml(a, b)}</button>`
+            ${opts.map((o) =>
+              `<button class="choice-btn" data-ok="${o.n === q.n && o.d === q.d ? 1 : 0}">${U.fracHtml(o.n, o.d)}</button>`
             ).join('')}
           </div>`;
 

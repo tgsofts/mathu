@@ -29,21 +29,21 @@ Games.register({
     let mistakes = 0;
 
     const eqBank = [
-      { n1: 1, d1: 2, n2: 2, d2: 4, wrong: [[1, 4], [3, 4], [1, 3]] },
-      { n1: 1, d1: 2, n2: 3, d2: 6, wrong: [[2, 6], [4, 6], [2, 3]] },
-      { n1: 1, d1: 3, n2: 2, d2: 6, wrong: [[1, 6], [3, 6], [2, 4]] },
-      { n1: 2, d1: 3, n2: 4, d2: 6, wrong: [[3, 6], [5, 6], [2, 4]] },
-      { n1: 1, d1: 4, n2: 2, d2: 8, wrong: [[1, 8], [3, 8], [2, 6]] },
-      { n1: 3, d1: 4, n2: 6, d2: 8, wrong: [[4, 8], [5, 8], [2, 3]] }
+      { n1: 1, d1: 2, n2: 2, d2: 4, wrong: [{ n: 1, d: 4 }, { n: 3, d: 4 }, { n: 1, d: 3 }] },
+      { n1: 1, d1: 2, n2: 3, d2: 6, wrong: [{ n: 2, d: 6 }, { n: 4, d: 6 }, { n: 2, d: 3 }] },
+      { n1: 1, d1: 3, n2: 2, d2: 6, wrong: [{ n: 1, d: 6 }, { n: 3, d: 6 }, { n: 2, d: 4 }] },
+      { n1: 2, d1: 3, n2: 4, d2: 6, wrong: [{ n: 3, d: 6 }, { n: 5, d: 6 }, { n: 2, d: 4 }] },
+      { n1: 1, d1: 4, n2: 2, d2: 8, wrong: [{ n: 1, d: 8 }, { n: 3, d: 8 }, { n: 2, d: 6 }] },
+      { n1: 3, d1: 4, n2: 6, d2: 8, wrong: [{ n: 4, d: 8 }, { n: 5, d: 8 }, { n: 2, d: 3 }] }
     ];
 
     const cmpBank = [
-      { a:, b: [1, 4] },
-      { a:, b: [1, 6] },
-      { a:, b: [2, 4] },
-      { a:, b: [1, 3] },
-      { a:, b: [2, 5] },
-      { a:, b: [1, 8] }
+      { an: 1, ad: 2, bn: 1, bd: 4 },
+      { an: 1, ad: 3, bn: 1, bd: 6 },
+      { an: 3, ad: 4, bn: 2, bd: 4 },
+      { an: 2, ad: 3, bn: 1, bd: 3 },
+      { an: 4, ad: 5, bn: 2, bd: 5 },
+      { an: 1, ad: 4, bn: 1, bd: 8 }
     ];
 
     const nextRound = () => {
@@ -54,11 +54,8 @@ Games.register({
       }
       api.rounds(round, ROUNDS);
 
-      const mode = lvl === 0 ? 'eq'
-        : lvl === 1 ? 'cmp'
-        : lvl === 2 ? 'add'
-        : lvl === 3 ? 'sub'
-        : U.pick(['eq', 'cmp', 'add', 'sub']);
+      const modes = ['eq', 'cmp', 'add', 'sub'];
+      const mode = lvl < 4 ? modes[lvl] : U.pick(modes);
 
       if (mode === 'eq') {
         const q = eqBank[(round + lvl) % eqBank.length];
@@ -67,7 +64,7 @@ Games.register({
           ? 'הסתכל על החלק הצבוע. איזה שבר מכסה בדיוק את אותו שטח?'
           : 'Look at the colored area. Which fraction covers the exact same amount?');
 
-        const opts = U.shuffle([[q.n2, q.d2], ...q.wrong]);
+        const opts = U.shuffle([{ n: q.n2, d: q.d2 }, ...q.wrong]);
         stage.innerHTML = `
           <div class="q-prompt">
             ${I18N.lang === 'he'
@@ -76,16 +73,16 @@ Games.register({
           </div>
           <div class="visual-box">${renderPizzaSvg(q.d1, s1, false)}</div>
           <div class="choices">
-            ${opts.map(([a, b]) =>
-              `<button class="choice-btn" data-ok="${a === q.n2 && b === q.d2 ? 1 : 0}">${U.fracHtml(a, b)}</button>`
+            ${opts.map((o) =>
+              `<button class="choice-btn" data-ok="${o.n === q.n2 && o.d === q.d2 ? 1 : 0}">${U.fracHtml(o.n, o.d)}</button>`
             ).join('')}
           </div>`;
       } else if (mode === 'cmp') {
         const item = cmpBank[(round + lvl) % cmpBank.length];
         const swap = Math.random() < 0.5;
-        const left = swap ? item.b : item.a;
-        const right = swap ? item.a : item.b;
-        const leftBigger = (left[0] / left[1]) > (right[0] / right[1]);
+        const left = swap ? { n: item.bn, d: item.bd } : { n: item.an, d: item.ad };
+        const right = swap ? { n: item.an, d: item.ad } : { n: item.bn, d: item.bd };
+        const leftBigger = (left.n / left.d) > (right.n / right.d);
 
         api.hint(I18N.lang === 'he'
           ? 'טיפ של סנסיי: כשמחלקים פיצה ליותר ילדים, כל פרוסה נהיית קטנה יותר! 🍕'
@@ -94,12 +91,12 @@ Games.register({
         stage.innerHTML = `
           <div class="q-prompt">${I18N.lang === 'he' ? 'איזו מנה גדולה יותר?' : 'Which portion is bigger?'}</div>
           <div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:10px 0">
-            ${renderPizzaSvg(left[1], new Set(Array.from({ length: left[0] }, (_, i) => i)), false)}
-            ${renderPizzaSvg(right[1], new Set(Array.from({ length: right[0] }, (_, i) => i)), false)}
+            ${renderPizzaSvg(left.d, new Set(Array.from({ length: left.n }, (_, i) => i)), false)}
+            ${renderPizzaSvg(right.d, new Set(Array.from({ length: right.n }, (_, i) => i)), false)}
           </div>
           <div class="choices">
-            <button class="choice-btn" data-ok="${leftBigger ? 1 : 0}">${U.fracHtml(left[0], left[1])}</button>
-            <button class="choice-btn" data-ok="${!leftBigger ? 1 : 0}">${U.fracHtml(right[0], right[1])}</button>
+            <button class="choice-btn" data-ok="${leftBigger ? 1 : 0}">${U.fracHtml(left.n, left.d)}</button>
+            <button class="choice-btn" data-ok="${!leftBigger ? 1 : 0}">${U.fracHtml(right.n, right.d)}</button>
           </div>`;
       } else if (mode === 'add') {
         const den = U.pick([4, 5, 6, 8, 10]);
@@ -111,20 +108,21 @@ Games.register({
           ? `המכנה (${den}) נשאר אותו דבר – מחברים רק את הפרוסות למעלה: ${a} + ${b}`
           : `Bottom number (${den}) stays the same – just add the slices on top: ${a} + ${b}`);
 
-        const opts = U.shuffle([
-          [ans, den],
-          [ans, den * 2],
-          [Math.max(1, ans - 1), den],
-          [Math.min(den + 1, ans + 1), den]
-        ].filter((v, idx, arr) => arr.findIndex((x) => x[0] === v[0] && x[1] === v[1]) === idx));
+        const raw = [
+          { n: ans, d: den },
+          { n: ans, d: den * 2 },
+          { n: Math.max(1, ans - 1), d: den },
+          { n: Math.min(den + 1, ans + 1), d: den }
+        ];
+        const opts = U.shuffle(raw.filter((v, idx, arr) => arr.findIndex((x) => x.n === v.n && x.d === v.d) === idx));
 
         stage.innerHTML = `
           <div class="q-prompt" dir="ltr" style="font-size:1.7rem">
             ${U.fracHtml(a, den)} + ${U.fracHtml(b, den)} = ?
           </div>
           <div class="choices">
-            ${opts.map(([x, y]) =>
-              `<button class="choice-btn" data-ok="${x === ans && y === den ? 1 : 0}">${U.fracHtml(x, y)}</button>`
+            ${opts.map((o) =>
+              `<button class="choice-btn" data-ok="${o.n === ans && o.d === den ? 1 : 0}">${U.fracHtml(o.n, o.d)}</button>`
             ).join('')}
           </div>`;
       } else {
@@ -137,20 +135,21 @@ Games.register({
           ? `מחסרים רק את המונים למעלה (${a} - ${b}), והמכנה (${den}) נשאר!`
           : `Subtract only the top numbers (${a} - ${b}), keep ${den} on the bottom!`);
 
-        const opts = U.shuffle([
-          [ans, den],
-          [ans + 1, den],
-          [Math.max(1, ans - 1), den],
-          [a + b, den]
-        ].filter((v, idx, arr) => arr.findIndex((x) => x[0] === v[0] && x[1] === v[1]) === idx));
+        const raw = [
+          { n: ans, d: den },
+          { n: ans + 1, d: den },
+          { n: Math.max(1, ans - 1), d: den },
+          { n: a + b, d: den }
+        ];
+        const opts = U.shuffle(raw.filter((v, idx, arr) => arr.findIndex((x) => x.n === v.n && x.d === v.d) === idx));
 
         stage.innerHTML = `
           <div class="q-prompt" dir="ltr" style="font-size:1.7rem">
             ${U.fracHtml(a, den)} − ${U.fracHtml(b, den)} = ?
           </div>
           <div class="choices">
-            ${opts.map(([x, y]) =>
-              `<button class="choice-btn" data-ok="${x === ans && y === den ? 1 : 0}">${U.fracHtml(x, y)}</button>`
+            ${opts.map((o) =>
+              `<button class="choice-btn" data-ok="${o.n === ans && o.d === den ? 1 : 0}">${U.fracHtml(o.n, o.d)}</button>`
             ).join('')}
           </div>`;
       }
