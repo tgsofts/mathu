@@ -6,8 +6,9 @@ const I18N = {
   dict: {
     he: {
       appName: 'MathU',
-      prev: 'הקודם',
-      next: 'הבא',
+      home: 'ראשי',
+      prev: 'Prev',
+      next: 'Next',
       shareFriend: 'שלח לחבר',
       shareText: 'בואו לתרגל חשבון, שברים ואחוזים בכיף עם MathU! 🦊⭐',
       copied: 'הקישור הועתק! אפשר להדביק ולשלוח לחבר 📲',
@@ -67,6 +68,7 @@ const I18N = {
     },
     en: {
       appName: 'MathU',
+      home: 'Home',
       prev: 'Prev',
       next: 'Next',
       shareFriend: 'Share with a Friend',
@@ -156,8 +158,8 @@ const I18N = {
     if (langBtn) langBtn.textContent = isHe ? 'EN' : 'עב';
     const prevArrow = document.querySelector('#prevLink');
     const nextArrow = document.querySelector('#nextLink');
-    if (prevArrow) prevArrow.innerHTML = `${isHe ? '◀' : '◀'} <span>${this.t('prev')}</span>`;
-    if (nextArrow) nextArrow.innerHTML = `<span>${this.t('next')}</span> ${isHe ? '▶' : '▶'}`;
+    if (prevArrow) prevArrow.innerHTML = `◀ <span>${this.t('prev')}</span>`;
+    if (nextArrow) nextArrow.innerHTML = `<span>${this.t('next')}</span> ▶`;
   },
 
   toggle() {
@@ -167,4 +169,3 @@ const I18N = {
     if (window.App) App.refresh();
   }
 };
-
