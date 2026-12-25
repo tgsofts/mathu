@@ -38,7 +38,7 @@ const UI = {
       await navigator.clipboard.writeText(`${text}\n${url}`);
       FX.toast(I18N.t('copied'), 'good');
     } catch (e) {
-      window.open(`https://wa.me{encodeURIComponent(text + ' ' + url)}`, '_blank');
+      window.open('https://wa.me' + encodeURIComponent(text + ' ' + url), '_blank');
     }
   },
 
