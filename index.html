@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MathU | TgSofts</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <header class="topbar">
+    <div class="top-group">
+      <button class="icon-btn" id="homeBtn" title="ראשי / Home">🏠</button>
+      <a class="nav-pill" id="prevLink" href="#" target="_self">◀ <span data-i18n="prev">הקודם</span></a>
+      <a class="nav-pill" id="nextLink" href="#" target="_self"><span data-i18n="next">הבא</span> ▶</a>
+    </div>
+
+    <div class="brand-title">
+      <span>🦊</span>
+      <strong data-i18n="appName">MathU</strong>
+    </div>
+
+    <div class="top-group">
+      <button class="stat-pill" id="trophyBtn" title="חדר גביעים / Trophies">
+        🏆 <span id="trophyTotal">0</span>
+      </button>
+      <div class="stat-pill">
+        ⭐ <span id="starTotal">0</span>
+      </div>
+      <button class="icon-btn lang-btn" id="langBtn" title="Switch Language">EN</button>
+      <button class="icon-btn" id="muteBtn" title="צליל / Sound">🔊</button>
+    </div>
+  </header>
+
+  <main id="app" class="container"></main>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="modal" class="modal hidden">
+    <div id="modalCard" class="modal-card"></div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-actions">
+      <button class="share-btn" id="shareBtn">
+        📲 <span data-i18n="shareFriend">שלח לחבר</span>
+      </button>
+    </div>
+    <div class="footer-credit">
+      <strong>TgSofts</strong> &nbsp;|&nbsp;
+      <a href="tel:0525914007">052-5914007</a> &nbsp;|&nbsp;
+      <a href="mailto:tziongvili@gmail.com">tziongvili@gmail.com</a>
+    </div>
+  </footer>
+
+  <!-- הגדרות קישורי Prev / Next - ערוך כאן כרצונך -->
+  <script>
+    window.APP_CONFIG = {
+      prevUrl: 'https://github.io',
+      nextUrl: 'https://github.io'
+    };
+  </script>
+
+  <!-- קבצי המערכת והמשחקים -->
+  <script src="i18n.js"></script>
+  <script src="engine.js"></script>
+  <script src="ui.js"></script>
+  <script src="app.js"></script>
+  <script src="game-fractions-visual.js"></script>
+  <script src="game-fractions-match.js"></script>
+  <script src="game-mult-area.js"></script>
+  <script src="game-percent-shop.js"></script>
+  <script src="game-units-master.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => App.start());
+  </script>
+</body>
+</html>
