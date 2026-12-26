@@ -17,7 +17,7 @@ const U = {
   fracHtml: (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`
 };
 
-/* ---------- Sound (Web Audio, zero external files) ---------- */
+/* ---------- Sound (Web Audio + Speech Synthesis) ---------- */
 const Sound = {
   ctx: null,
   master: null,
@@ -40,6 +40,49 @@ const Sound = {
     this.muted = m;
     localStorage.setItem('mathu_muted', m ? '1' : '0');
     if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 1, this.ctx.currentTime, 0.02);
+    if (m) this.stopSpeech();
+  },
+
+  stopSpeech() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  },
+
+  speak(htmlOrText) {
+    if (this.muted || !('speechSynthesis' in window)) return;
+    this.stopSpeech();
+
+    const isHe = I18N.lang === 'he';
+    const tmp = document.createElement('div');
+    tmp.innerHTML = htmlOrText;
+
+    tmp.querySelectorAll('.frac').forEach((f) => {
+      const [n, d] = [...f.querySelectorAll('span')].map((s) => s.textContent.trim());
+      f.replaceWith(isHe ? ` ${n} חלקי ${d} ` : ` ${n} over ${d} `);
+    });
+
+    let clean = tmp.textContent
+      .replace(/×/g, isHe ? ' כפול ' : ' times ')
+      .replace(/÷/g, isHe ? ' חלקי ' : ' divided by ')
+      .replace(/−/g, isHe ? ' פחות ' : ' minus ')
+      .replace(/\+/g, isHe ? ' ועוד ' : ' plus ')
+      .replace(/=/g, isHe ? ' שווה ' : ' equals ')
+      .replace(/\?/g, isHe ? ' כמה ' : ' what ')
+      .replace(/סמ״ר/g, 'סנטימטר רבוע')
+      .replace(/ס״מ/g, 'סנטימטר')
+      .replace(/מ״ר/g, 'מטר רבוע')
+      .replace(/ק״מ/g, 'קילומטר')
+      .replace(/₪/g, isHe ? ' שקלים ' : ' shekels ')
+      .replace(/->/g, isHe ? ' כלומר ' : ' which is ')
+      .replace(/[\u{1F300}-\u{1FAFF}✔✅🦊]/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (!clean) return;
+
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = isHe ? 'he-IL' : 'en-US';
+    u.rate = 0.94;
+    window.speechSynthesis.speak(u);
   },
 
   tone(freq, dur = 0.15, opt = {}) {

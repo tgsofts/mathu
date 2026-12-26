@@ -111,6 +111,7 @@ const UI = {
       b.textContent = lines[line];
       FX.pop(b);
       Sound.gong();
+      Sound.speak(lines[line]);
     };
     App.root.onclick = (e) => {
       const card = e.target.closest('[data-game]');

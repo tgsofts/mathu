@@ -47,6 +47,7 @@ const App = {
 
   leave() {
     this.session++;
+    Sound.stopSpeech();
     if (this.cleanup) {
       try { this.cleanup(); } catch (e) { console.error(e); }
       this.cleanup = null;
@@ -71,7 +72,11 @@ const App = {
           <div class="chip">${lvLabel}</div>
         </div>
         <div class="rounds" id="rounds"></div>
-        <div class="hint"><span class="hint-bot">🦊</span><div id="hintText"></div></div>
+        <div class="hint">
+          <span class="hint-bot">🦊</span>
+          <div id="hintText" style="flex:1"></div>
+          <button class="btn small secondary" id="speakBtn" title="${I18N.t('readQuestion')}">🔊</button>
+        </div>
         <div class="stage" id="stage"></div>
       </div>`;
 
@@ -81,6 +86,14 @@ const App = {
       Sound.click();
       if (b.dataset.act === 'levels') UI.levels(id);
       else UI.hub();
+    };
+
+    document.getElementById('speakBtn').onclick = () => {
+      const promptEl = document.querySelector('#stage .q-prompt');
+      const hintEl = document.getElementById('hintText');
+      const qText = promptEl ? promptEl.innerHTML : '';
+      const hText = hintEl ? hintEl.innerHTML : '';
+      Sound.speak(`${qText}. ${hText}`);
     };
 
     const alive = () => session === this.session;
