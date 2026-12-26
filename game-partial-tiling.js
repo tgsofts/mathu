@@ -7,16 +7,16 @@ Games.register({
   icon: '🧩',
   title: { he: 'רצף הצורות והחסרים', en: 'Partial Tiling & Shapes' },
   desc: {
-    he: 'מרצפים צורות חלקיות, מדרגות וצורות ר׳ – ומגלים כמה אריחים חסרים בלוח!',
-    en: 'Tile partial patterns, stairs, and L-shapes – and spot missing tiles easily!'
+    he: 'מרצפים חלקים מהלוח (חצי, רבע, שליש), בונים מדרגות וצורות ר׳ – ומגלים כמה אריחים חסרים!',
+    en: 'Tile fractions of a board (half, quarter, third), build stairs & L-shapes, and spot missing tiles!'
   },
   long: {
-    he: 'שיטת Wax-On: שטח הוא לא רק מלבן סגור! כשמרצפים צורות חלקיות בידיים, מבינים איך לפרק כל צורה מורכבת למלבנים פשוטים.',
-    en: 'Wax-On method: area is not just closed rectangles! Tiling partial shapes teaches how to split complex shapes into easy pieces.'
+    he: 'שיטת Wax-On: כשמרצפים חצי או רבע מתוך לוח אריחים, רואים בעיניים איך שברים ושטח מתחברים יחד!',
+    en: 'Wax-On method: tiling a half or quarter of a grid connects fractions and area right before your eyes!'
   },
   levels: 5,
   levelNames: [
-    { he: 'ריצוף חופשי (כמות מדויקת)', en: 'Free Tile Count' },
+    { he: 'ריצוף חלק מהלוח (חצי, רבע, שליש)', en: 'Tile a Fraction of the Board' },
     { he: 'בניית מדרגות 🪜', en: 'Staircase Builder 🪜' },
     { he: 'בניית צורת ר׳ (L-Shape)', en: 'L-Shape Builder' },
     { he: 'כמה אריחים חסרים?', en: 'How Many Missing?' },
@@ -35,7 +35,7 @@ Games.register({
           Sound.pop();
           const count = stage.querySelectorAll('.grid-cell.active').length;
           const chip = stage.querySelector('#tileChip');
-          if (chip) chip.textContent = `${count} / ${chip.dataset.target}`;
+          if (chip) chip.textContent = `${count} / ${chip.dataset.total}`;
         };
       });
       stage.querySelector('#checkBtn').onclick = () => {
@@ -46,6 +46,16 @@ Games.register({
       };
     };
 
+    const fractionTasks = [
+      { rows: 2, cols: 4, n: 1, d: 2, he: 'חצי', en: 'half' },
+      { rows: 3, cols: 4, n: 1, d: 4, he: 'רבע', en: 'a quarter' },
+      { rows: 3, cols: 4, n: 3, d: 4, he: 'שלושת-רבעי', en: 'three-quarters' },
+      { rows: 3, cols: 3, n: 1, d: 3, he: 'שליש', en: 'a third' },
+      { rows: 3, cols: 4, n: 2, d: 3, he: 'שני-שלישים', en: 'two-thirds' },
+      { rows: 2, cols: 5, n: 1, d: 5, he: 'חמישית', en: 'a fifth' },
+      { rows: 4, cols: 4, n: 1, d: 2, he: 'חצי', en: 'half' }
+    ];
+
     const nextRound = () => {
       if (!api.alive()) return;
       if (round >= ROUNDS) {
@@ -55,36 +65,43 @@ Games.register({
       api.rounds(round, ROUNDS);
 
       if (lvl === 0) {
-        const rows = 4, cols = 5;
-        const target = U.rand(5, 14);
+        const task = fractionTasks[(round + U.rand(0, 2)) % fractionTasks.length];
+        const total = task.rows * task.cols;
+        const target = (total * task.n) / task.d;
+
         api.hint(I18N.lang === 'he'
-          ? `בחר איזה אריחים שתרצה – העיקר שבסוף יהיו צבועים בדיוק <b>${target}</b> אריחים!`
-          : `Pick any tiles you like – just make sure exactly <b>${target}</b> tiles are lit!`);
+          ? `בלוח יש ${total} אריחים בסך הכול. חלק ${total} ב-${task.d} (מכנה)${task.n > 1 ? ` וכפול ב-${task.n}` : ''} כדי לדעת כמה לרצף!`
+          : `There are ${total} tiles total. Divide ${total} by ${task.d}${task.n > 1 ? ` and multiply by ${task.n}` : ''}!`);
 
         stage.innerHTML = `
           <div class="q-prompt">
             ${I18N.lang === 'he'
-              ? `רצף בדיוק <b>${target} אריחים</b> מתוך הלוח`
-              : `Tile exactly <b>${target} blocks</b> on the board`}
+              ? `רצף <b>${task.he}</b> (${U.fracHtml(task.n, task.d)}) מהלוח`
+              : `Tile <b>${task.en}</b> (${U.fracHtml(task.n, task.d)}) of the board`}
           </div>
           <div class="visual-box">
-            <div class="grid-board" style="grid-template-columns: repeat(${cols}, 36px);">
-              ${Array.from({ length: rows * cols }, (_, idx) =>
+            <div class="grid-board" style="grid-template-columns: repeat(${task.cols}, 38px);">
+              ${Array.from({ length: total }, (_, idx) =>
                 `<div class="grid-cell" data-c="${idx}"></div>`
               ).join('')}
             </div>
-            <div class="chip" id="tileChip" data-target="${target}">0 / ${target}</div>
+            <div class="chip" id="tileChip" data-total="${total}">0 / ${total}</div>
             <button class="btn" id="checkBtn">${I18N.t('check')}</button>
           </div>`;
 
         bindInteractiveBoard((picked) => {
           if (picked.size === target) {
-            api.good(null, stage.querySelector('.grid-board'));
+            api.good(`${target} / ${total} = ${task.n}/${task.d}!`, stage.querySelector('.grid-board'));
             round++;
             setTimeout(nextRound, 650);
           } else {
             mistakes++;
-            api.bad(null, stage.querySelector('.grid-board'));
+            api.bad(
+              I18N.lang === 'he'
+                ? `ריצפת ${picked.size} מתוך ${total} אריחים, נסה שוב!`
+                : `You tiled ${picked.size} out of ${total} tiles, try again!`,
+              stage.querySelector('.grid-board')
+            );
           }
         });
         return;
@@ -120,7 +137,7 @@ Games.register({
                 return `<div class="grid-cell" data-c="${idx}" ${dashed}></div>`;
               }).join('')}
             </div>
-            <div class="chip" id="tileChip" data-target="${guide.size}">0 / ${guide.size}</div>
+            <div class="chip" id="tileChip" data-total="${guide.size}">0 / ${guide.size}</div>
             <button class="btn" id="checkBtn">${I18N.t('check')}</button>
           </div>`;
 
